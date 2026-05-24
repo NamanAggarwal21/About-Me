@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { generativeCommands } from "@/data/commands";
 import { getPortfolioContextText } from "@/data/portfolio-context";
 
-const OPENAI_ENDPOINT = "https://api.openai.com/v1/chat/completions";
+const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
 
 type ChatRequest = {
   input?: string;
@@ -17,35 +17,39 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Type a command or ask a question." }, { status: 400 });
   }
 
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.GEMINI_API_KEY) {
     return NextResponse.json({
       message: getFallbackResponse(input),
     });
   }
 
-  const response = await fetch(OPENAI_ENDPOINT, {
+  const response = await fetch(getGeminiEndpoint(), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
     },
     body: JSON.stringify({
-      model: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
-      temperature: 0.4,
-      messages: [
+      generationConfig: {
+        temperature: 0.4,
+      },
+      contents: [
         {
-          role: "system",
-          content: [
+          role: "user",
+          parts: [
+            {
+              text: [
             "You are Naman Aggarwal's portfolio assistant inside a terminal UI.",
             "Answer only from the provided portfolio context.",
             "If information is missing, say it is not listed yet.",
             "Keep answers concise, factual, and terminal-friendly.",
             "Do not invent companies, links, dates, education, or achievements.",
-          ].join(" "),
-        },
-        {
-          role: "user",
-          content: `Portfolio context:\n${getPortfolioContextText()}\n\nUser input:\n${input}`,
+                "",
+                `Portfolio context:\n${getPortfolioContextText()}`,
+                "",
+                `User input:\n${input}`,
+              ].join("\n"),
+            },
+          ],
         },
       ],
     }),
@@ -58,12 +62,21 @@ export async function POST(request: Request) {
   }
 
   const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
+    candidates?: Array<{
+      content?: {
+        parts?: Array<{ text?: string }>;
+      };
+    }>;
   };
 
   return NextResponse.json({
-    message: data.choices?.[0]?.message?.content?.trim() || getFallbackResponse(input),
+    message: data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || getFallbackResponse(input),
   });
+}
+
+function getGeminiEndpoint() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  return `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
 }
 
 function getFallbackResponse(input: string) {
@@ -72,7 +85,7 @@ function getFallbackResponse(input: string) {
   return [
     `I received: "${input}"`,
     "",
-    "The AI route is wired, but OPENAI_API_KEY is not configured yet.",
+    "The AI route is wired, but GEMINI_API_KEY is not configured yet.",
     `For now, try one of these portfolio commands: ${commands}.`,
   ].join("\n");
 }
