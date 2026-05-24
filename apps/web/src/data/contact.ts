@@ -1,8 +1,7 @@
 export const contact = {
-  email: "add-your-email@example.com",
-  github: "https://github.com/add-your-username",
-  linkedin: "https://www.linkedin.com/in/add-your-username",
-  twitter: "",
+  email: "aggarwal.naman21@gmail.com",
+  github: "https://github.com/NamanAggarwal21",
+  linkedin: "https://www.linkedin.com/in/naman-aggarwal-55221a253/",
   resume: "",
   preferredContact: "LinkedIn or email",
 };
