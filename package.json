@@ -1,0 +1,26 @@
+{
+  "name": "my-portfolio",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "npm run dev --workspaces",
+    "build": "npm run build --workspaces",
+    "check-types": "npm run check-types --workspaces",
+    "dev:web": "npm run dev --workspace web"
+  },
+  "dependencies": {
+    "@my-portfolio/env": "*",
+    "dotenv": "^17.2.2",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@my-portfolio/config": "*",
+    "@types/node": "^22.13.14",
+    "typescript": "^6"
+  },
+  "packageManager": "npm@11.12.1"
+}
