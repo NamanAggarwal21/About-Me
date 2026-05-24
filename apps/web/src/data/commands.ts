@@ -7,6 +7,18 @@ export const fixedCommands = [
     name: "clear",
     description: "Clear the terminal",
   },
+  {
+    name: "naman",
+    description: "Show the portfolio identity mark",
+  },
+  {
+    name: "funky",
+    description: "Show playful cursor variants",
+  },
+  {
+    name: "theme",
+    description: "List or switch terminal themes",
+  },
 ] as const;
 
 export const generativeCommands = [
